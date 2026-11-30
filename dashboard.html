@@ -346,15 +346,23 @@ function setAckSyncStatus(text,ok=true){
  el.textContent=text;
  el.style.color=ok?"#3d6b4d":"#a33b32";
 }
+let ackReadSequence=0;
+let ackWriteRevision=0;
 async function loadAcknowledgements(showError=false){
+ if(ackBusy.size)return;
+ const sequence=++ackReadSequence;
+ const revision=ackWriteRevision;
  try{
    const resp=await fetch(`${ACK_API}?t=${Date.now()}`,{cache:"no-store"});
    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
    const payload=await resp.json();
    if(!payload?.ok || typeof payload.acknowledgements!=="object") throw new Error("Invalid response");
-   ackState=payload.acknowledgements||{};
+   if(sequence!==ackReadSequence||revision!==ackWriteRevision||ackBusy.size)return;
+   const next=payload.acknowledgements||{};
+   const changed=JSON.stringify(ackState)!==JSON.stringify(next);
+   ackState=next;
    setAckSyncStatus("Team acknowledgements: connected",true);
-   renderAll();
+   if(changed)renderAll();
  }catch(err){
    setAckSyncStatus("Team acknowledgements: unavailable",false);
    if(showError) alert(`Shared acknowledgements could not be loaded: ${err.message}`);
@@ -368,6 +376,7 @@ async function toggleAck(d){
  const currentlyAcked=isAck(k);
  if(currentlyAcked && !confirm(`Unacknowledge docket ${k}?`)) return;
  const action=currentlyAcked?"unacknowledge":"acknowledge";
+ ackWriteRevision++;
  ackBusy.add(k);
  renderAll();
  setAckSyncStatus("Team acknowledgements: saving…",true);
