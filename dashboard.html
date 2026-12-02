@@ -261,7 +261,7 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 #opsPalletwaysFrame,#dedicatedDayFrame{border:0}
 
 @media screen and (min-width:1051px){
- #opsTpnView > .cards{grid-template-columns:repeat(8,calc((100% - 70px)/8));justify-content:space-between}
+ #opsTpnView > .cards{grid-template-columns:repeat(8,minmax(0,1fr))}
  #opsTpnView > .cards .card{height:114px}
  #opsTpnView > .cards .card :is(.label,.card-title b){white-space:nowrap;font-size:clamp(11px,1.15vw,16px)}
 }
