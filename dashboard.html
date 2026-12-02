@@ -230,7 +230,10 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 }
 
 .dedicated-day-toggle{min-height:72px;justify-self:end;width:100%;max-width:215px;padding:12px 10px;border:1px solid #b7cce9;border-radius:8px;background:#fff;color:#0d2f5d;font:inherit;font-weight:800;cursor:pointer}
-.dedicated-day-toggle[aria-expanded="true"]{background:#eaf2ff;border-color:#6faee5}
+.dedicated-day-toggle{border-color:#6faee5}
+.dedicated-day-toggle[aria-expanded="true"]{background:#1a41cd;border-color:#1a41cd;color:#fff}
+.dedicated-day-toggle small{display:block;margin-top:4px;font-size:.8rem;font-weight:600}
+.dedicated-day-toggle small[hidden]{display:none}
 #dedicatedDayPanel[hidden],.operations-totals strong[hidden]{display:none}
 #dedicatedDayPanel{margin:0 0 20px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:11px}
 .dedicated-day-panel-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -264,7 +267,7 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 <div><span>TOTAL CONSIGNMENTS</span><strong id="opsConsignmentCount">0</strong><strong id="dedicatedConsignmentCount" hidden>—</strong></div>
 <div><span>TOTAL PALLETS</span><strong id="palletCount">0</strong><strong id="dedicatedPalletCount" hidden>—</strong></div>
 </section>
-<button type="button" id="dedicatedDayToggle" class="dedicated-day-toggle" aria-expanded="false" aria-controls="dedicatedDayPanel">Dedicated Day Dashboard</button>
+<button type="button" id="dedicatedDayToggle" class="dedicated-day-toggle" aria-expanded="false" aria-controls="dedicatedDayPanel"><span id="dedicatedDayToggleLabel">Open Dedicated Day Dashboard</span><small id="dedicatedDayReturnHint" hidden>Click to return to TPN</small></button>
 </div>
 <section id="dedicatedDayPanel" aria-label="Dedicated Day Dashboard" hidden>
   <iframe id="dedicatedDayFrame" title="Dedicated Day Dashboard" data-src="https://dedicated-days.onrender.com/?view=embedded&totals=1"></iframe>
@@ -791,6 +794,8 @@ $("dedicatedDayToggle").addEventListener("click",()=>{
  for(const id of ["opsConsignmentCount","palletCount"])$(id).hidden=opening;
  for(const id of ["dedicatedConsignmentCount","dedicatedPalletCount"])$(id).hidden=!opening;
  $("dedicatedDayToggle").setAttribute("aria-expanded",String(opening));
+ $("dedicatedDayToggleLabel").textContent=opening?"✓ Dedicated Day Active":"Open Dedicated Day Dashboard";
+ $("dedicatedDayReturnHint").hidden=!opening;
  if(opening&&!frame.hasAttribute("src"))frame.src=frame.dataset.src;
 });
 $("reloadData").onclick=loadLatestData;
