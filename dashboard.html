@@ -240,6 +240,13 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 .operations-header .network-tabs a[aria-current="page"]{background:#fff;border-color:#ffc514}
 #dedicatedDayPanel[hidden],.operations-totals strong[hidden],.dedicated-day-view #dataNotice,.dedicated-day-view #dedicatedDayPanel ~ *{display:none!important}
 #dedicatedDayFrame{display:block;width:100%;height:max(620px,75vh);border:1px solid var(--line);border-radius:8px}
+.dd-upload-tools{display:grid;gap:6px;min-width:0}
+.dd-upload-tools[hidden]{display:none}
+.dd-upload-tools button{min-height:34px;padding:5px 8px;border:1px solid #bdd0e8;border-radius:7px;background:#fff;color:#0d2f5d;font:700 12px/1.25 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.dd-upload-tools button:disabled{opacity:.55;cursor:wait}
+#ddUploadStatus:not(:empty){font-size:11px;overflow-wrap:anywhere}
+@media(max-width:1200px){.dd-upload-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center}}
+@media print{.dd-upload-tools{display:none!important}}
 </style>
 
 </head>
@@ -265,9 +272,14 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 <div><span>TOTAL CONSIGNMENTS</span><strong id="opsConsignmentCount">0</strong><strong id="dedicatedConsignmentCount" hidden>—</strong></div>
 <div><span>TOTAL PALLETS</span><strong id="palletCount">0</strong><strong id="dedicatedPalletCount" hidden>—</strong></div>
 </section>
+<div class="dd-upload-tools" id="ddUploadTools" hidden aria-label="Dedicated Day uploads">
+ <button type="button" id="ddMorningPick" disabled>Upload Dedicated Day Check</button><input id="ddMorningFile" type="file" accept=".xlsx" hidden>
+ <button type="button" id="ddStatusPick" disabled>Upload Browse Export</button><input id="ddStatusFile" type="file" accept=".csv,.xlsx" hidden>
+ <span id="ddUploadStatus" role="status"></span>
+</div>
 </div>
 <section id="dedicatedDayPanel" aria-label="Dedicated Day Dashboard" hidden>
-  <iframe id="dedicatedDayFrame" title="Dedicated Day Dashboard" data-src="https://dedicated-days.onrender.com/?view=embedded&totals=1&refresh=1"></iframe>
+  <iframe id="dedicatedDayFrame" title="Dedicated Day Dashboard" data-src="https://dedicated-days.onrender.com/?view=embedded&totals=1&refresh=1&uploads=1"></iframe>
 </section>
 <section class="cards"><button type="button" class="card all" data-filter="all"><span class="cardcopy"><span class="label">ALL</span><span class="big" id="allCount">0</span><span class="sub" id="allSub"></span></span></button><button class="card noscans" data-filter="noscans">
   <span class="iconbubble" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ef8a16"/><path d="M19 24v-6h6M39 18h6v6M45 40v6h-6M25 46h-6v-6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M20 20l24 24" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
@@ -774,14 +786,46 @@ $("reloadDedicatedData").onclick=()=>{
  const frame=$("dedicatedDayFrame");
  frame.contentWindow?.postMessage({type:"dedicated-day:refresh"},new URL(frame.dataset.src).origin);
 };
+let ddUploadPending=null;
+const ddUploadButtons=["ddMorningPick","ddStatusPick"];
+function setDedicatedUploadEnabled(enabled){
+ for(const id of ddUploadButtons)$(id).disabled=!enabled;
+}
+for(const [index,kind] of ["morning","status"].entries()){
+ const input=$(kind==="morning"?"ddMorningFile":"ddStatusFile");
+ $(ddUploadButtons[index]).onclick=()=>input.click();
+ input.onchange=()=>{
+  const file=input.files[0];
+  input.value="";
+  if(!file||ddUploadPending)return;
+  setDedicatedUploadEnabled(false);
+  $("ddUploadStatus").textContent="Uploading…";
+  const frame=$("dedicatedDayFrame");
+  ddUploadPending=setTimeout(()=>{
+   $("ddUploadStatus").textContent="Still waiting for upload confirmation. Check the refreshed data before retrying.";
+  },60000);
+  frame.contentWindow?.postMessage({type:"dedicated-day:upload",kind,file},new URL(frame.dataset.src).origin);
+ };
+}
 function sendDedicatedDayStaff(){
  const frame=$("dedicatedDayFrame");
- if(frame.hasAttribute("src"))frame.contentWindow?.postMessage({type:"dedicated-day:staff",name:currentUser()},new URL(frame.dataset.src).origin);
+ if(frame.hasAttribute("src"))frame.contentWindow?.postMessage({type:"dedicated-day:staff",name:currentUser(),headerUploads:true},new URL(frame.dataset.src).origin);
 }
 $("dedicatedDayFrame").addEventListener("load",sendDedicatedDayStaff);
 window.addEventListener("message",event=>{
  const frame=$("dedicatedDayFrame");
  if(event.source!==frame.contentWindow||event.origin!==new URL(frame.dataset.src).origin )return;
+ if(event.data?.type==="dedicated-day:upload-ready"){
+   if(!ddUploadPending)setDedicatedUploadEnabled(true);
+   return;
+ }
+ if(event.data?.type==="dedicated-day:upload-result"){
+   clearTimeout(ddUploadPending);
+   ddUploadPending=null;
+   $("ddUploadStatus").textContent=event.data.message;
+   setDedicatedUploadEnabled(true);
+   return;
+ }
  if(event.data?.type==="dedicated-day:refresh-result"){
    $("reloadDedicatedData").title=event.data.ok?"Data checked":"Refresh failed. Try again.";
    return;
@@ -824,6 +868,7 @@ function syncNetworkView(){
  $("tpnLiveTools").hidden=palletways||dedicated;
  $("palletwaysLiveTools").hidden=!palletways;
  $("dedicatedLiveTools").hidden=!dedicated;
+ $("ddUploadTools").hidden=!dedicated;
 }
 const palletwaysFrame=$("opsPalletwaysFrame");
 const palletwaysOrigin=new URL(palletwaysFrame.dataset.src).origin;
