@@ -230,12 +230,14 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 }
 
 .tpn-dashboard-links{display:grid;gap:4px;width:168px;flex:0 0 168px}
-header .network-tabs .tpn-dashboard-links .network-tab{height:32px;padding:2px 8px}
-.dedicated-day-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:26px;padding:2px 5px;border-radius:6px;background:#fff;color:#0d2f5d;font-size:11px;font-weight:800;text-decoration:none}
+
+.operations-header .network-tabs .tpn-dashboard-links > a{box-sizing:border-box;width:100%;height:32px;padding:2px 8px;border:2px solid transparent;border-radius:8px}
+.dedicated-day-link{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:#0d2f5d;font-size:11px;font-weight:800;text-decoration:none}
 .dedicated-day-icon{width:20px;height:20px;object-fit:contain;flex-shrink:0;border-radius:2px}
-.dedicated-day-link:hover{background:#eaf2ff}
+
 .dedicated-day-link:focus-visible{outline:3px solid #ffc514;outline-offset:2px}
-.dedicated-day-link.active{background:#0877d8;color:#fff;box-shadow:inset 0 0 0 2px #ffc514}
+.operations-header .network-tabs a:not([aria-current="page"]){background:#dce0e7;filter:grayscale(1)}
+.operations-header .network-tabs a[aria-current="page"]{background:#fff;border-color:#ffc514}
 #dedicatedDayPanel[hidden],.operations-totals strong[hidden],.dedicated-day-view #dataNotice,.dedicated-day-view #dedicatedDayPanel ~ *{display:none!important}
 #dedicatedDayFrame{display:block;width:100%;height:max(620px,75vh);border:1px solid var(--line);border-radius:8px}
 </style>
