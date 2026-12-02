@@ -210,7 +210,7 @@ footer{max-width:1540px;margin:0 auto;padding:17px 26px 24px;border-top:1px soli
 .operations-header .network-tab.active{border-color:#ffc514}
 .operations-header .tpn-tab:not(.active){border-color:transparent}
 #tpnStaffPickerSlot{display:none}
-#palletwaysStaffPickerSlot .staff-picker{display:inline-flex;margin-bottom:10px}
+
 .operations-header .live-tools[hidden]{display:none!important}
 #opsPalletwaysFrame{display:block;width:100%;height:max(680px,calc(100dvh - 190px));border:1px solid var(--line);border-radius:10px;background:#fff}
 @media print{#opsPalletwaysView{display:none!important}}
@@ -318,7 +318,13 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 
 </main>
 <section class="wrap ops-palletways" id="opsPalletwaysView" aria-label="Palletways operations" hidden>
-  <div id="palletwaysStaffPickerSlot"></div>
+  <div class="operations-overview">
+    <div id="palletwaysStaffPickerSlot"></div>
+    <section class="operations-totals" aria-label="Palletways totals">
+      <div><span>TOTAL CONSIGNMENTS</span><strong id="palletwaysConsignmentCount">—</strong></div>
+      <div><span>TOTAL LIFTS</span><strong id="palletwaysLiftCount">—</strong></div>
+    </section>
+  </div>
   <iframe id="opsPalletwaysFrame" title="Palletways Status Dashboard" data-src="https://palletways-ops-status.mcmurrayshau-0472.chatgpt.site/"></iframe>
 </section>
 <footer><span>Keeping your business moving</span><span>McMurrays Haulage Ltd &nbsp;|&nbsp; Working in partnership with TPN &nbsp;·&nbsp; <span id="footerUpdated"></span></span></footer>
@@ -785,6 +791,11 @@ palletwaysFrame.addEventListener("load",()=>{
 $("reloadPalletwaysData").onclick=()=>requestPalletwaysData("palletways:refresh");
 window.addEventListener("message",event=>{
   if(event.origin!==palletwaysOrigin||event.source!==palletwaysFrame.contentWindow||event.data?.type!=="palletways:updated")return;
+  const {consignments,lifts}=event.data;
+  if(Number.isSafeInteger(consignments)&&consignments>=0&&Number.isFinite(lifts)&&lifts>=0){
+    $("palletwaysConsignmentCount").textContent=consignments.toLocaleString("en-GB");
+    $("palletwaysLiftCount").textContent=lifts.toLocaleString("en-GB");
+  }
   const date=event.data.updated ? new Date(event.data.updated) : null;
   if(date&&!isNaN(date))$("palletwaysLastUpdated").textContent=formatHeaderTimestamp(date);
 });
