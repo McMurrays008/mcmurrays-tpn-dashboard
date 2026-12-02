@@ -209,6 +209,8 @@ footer{max-width:1540px;margin:0 auto;padding:17px 26px 24px;border-top:1px soli
 .operations-header .network-tab:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .operations-header .network-tab.active{border-color:#ffc514}
 .operations-header .tpn-tab:not(.active){border-color:transparent}
+#tpnStaffPickerSlot{display:none}
+#palletwaysStaffPickerSlot .staff-picker{display:inline-flex;margin-bottom:10px}
 .operations-header .live-tools[hidden]{display:none!important}
 .ops-palletways-link{text-align:right;margin-bottom:8px}
 .ops-palletways-link a{color:#1364b9}
@@ -238,7 +240,7 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 <main class="wrap" id="opsTpnView">
 <div id="dataNotice" class="notice hidden"></div>
 
-<div class="operations-overview"><section class="topbar staff-picker" aria-label="Dashboard controls">
+<div class="operations-overview"><div id="tpnStaffPickerSlot"></div><section id="sharedStaffPicker" class="topbar staff-picker" aria-label="Dashboard controls">
   
   <div class="userbox">
     <label for="ackUser">Select User</label>
@@ -318,6 +320,7 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 
 </main>
 <section class="wrap ops-palletways" id="opsPalletwaysView" aria-label="Palletways operations" hidden>
+  <div id="palletwaysStaffPickerSlot"></div>
   <div class="ops-palletways-link"><a href="https://palletways-ops-status.mcmurrayshau-0472.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open Palletways in a new tab</a></div>
   <iframe id="opsPalletwaysFrame" title="Palletways Status Dashboard" data-src="https://palletways-ops-status.mcmurrayshau-0472.chatgpt.site/"></iframe>
 </section>
@@ -749,11 +752,17 @@ $("clearFilters").onclick=()=>{
 };
 $("printDashboard").onclick=()=>window.print();
 $("reloadData").onclick=loadLatestData;
-$("ackUser").onchange = () => setUser($("ackUser").value);
+$("ackUser").onchange = () => {
+ setUser($("ackUser").value);
+ sendPalletwaysUser();
+};
 function syncNetworkView(){
  const palletways=location.hash==="#palletways";
  $("opsTpnView").hidden=palletways;
  $("opsPalletwaysView").hidden=!palletways;
+ const picker=$("sharedStaffPicker");
+ if(palletways)$("palletwaysStaffPickerSlot").append(picker);
+ else $("tpnStaffPickerSlot").after(picker);
  const frame=$("opsPalletwaysFrame");
  if(palletways&&!frame.hasAttribute("src"))frame.src=frame.dataset.src;
  for(const [id,active] of [["opsPalletwaysTab",palletways],["opsTpnTab",!palletways]]){
@@ -769,7 +778,13 @@ const palletwaysOrigin=new URL(palletwaysFrame.dataset.src).origin;
 function requestPalletwaysData(type){
   palletwaysFrame.contentWindow?.postMessage({type},palletwaysOrigin);
 }
-palletwaysFrame.addEventListener("load",()=>requestPalletwaysData("palletways:connect"));
+function sendPalletwaysUser(){
+  palletwaysFrame.contentWindow?.postMessage({type:"palletways:user",user:currentUser()},palletwaysOrigin);
+}
+palletwaysFrame.addEventListener("load",()=>{
+  requestPalletwaysData("palletways:connect");
+  sendPalletwaysUser();
+});
 $("reloadPalletwaysData").onclick=()=>requestPalletwaysData("palletways:refresh");
 window.addEventListener("message",event=>{
   if(event.origin!==palletwaysOrigin||event.source!==palletwaysFrame.contentWindow||event.data?.type!=="palletways:updated")return;
