@@ -229,9 +229,9 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
  input[type="search"]::placeholder{font-style:italic}
 }
 
-.dedicated-day-toggle{justify-self:end;width:100%;max-width:215px;padding:12px 10px;border:1px solid #b7cce9;border-radius:8px;background:#fff;color:#0d2f5d;font:inherit;font-weight:800;cursor:pointer}
+.dedicated-day-toggle{min-height:72px;justify-self:end;width:100%;max-width:215px;padding:12px 10px;border:1px solid #b7cce9;border-radius:8px;background:#fff;color:#0d2f5d;font:inherit;font-weight:800;cursor:pointer}
 .dedicated-day-toggle[aria-expanded="true"]{background:#eaf2ff;border-color:#6faee5}
-#dedicatedDayPanel[hidden]{display:none}
+#dedicatedDayPanel[hidden],.operations-totals strong[hidden]{display:none}
 #dedicatedDayPanel{margin:0 0 20px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:11px}
 .dedicated-day-panel-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .dedicated-day-panel-heading h2{margin:0;font-size:18px}
@@ -261,13 +261,13 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 
 
 <section class="operations-totals" aria-label="Totals">
-<div><span>TOTAL CONSIGNMENTS</span><strong id="opsConsignmentCount">0</strong></div>
-<div><span>TOTAL PALLETS</span><strong id="palletCount">0</strong></div>
+<div><span>TOTAL CONSIGNMENTS</span><strong id="opsConsignmentCount">0</strong><strong id="dedicatedConsignmentCount" hidden>—</strong></div>
+<div><span>TOTAL PALLETS</span><strong id="palletCount">0</strong><strong id="dedicatedPalletCount" hidden>—</strong></div>
 </section>
 <button type="button" id="dedicatedDayToggle" class="dedicated-day-toggle" aria-expanded="false" aria-controls="dedicatedDayPanel">Dedicated Day Dashboard</button>
 </div>
 <section id="dedicatedDayPanel" aria-label="Dedicated Day Dashboard" hidden>
-  <iframe id="dedicatedDayFrame" title="Dedicated Day Dashboard" data-src="https://dedicated-days.onrender.com/?view=embedded"></iframe>
+  <iframe id="dedicatedDayFrame" title="Dedicated Day Dashboard" data-src="https://dedicated-days.onrender.com/?view=embedded&totals=1"></iframe>
 </section>
 <section class="cards"><button type="button" class="card all" data-filter="all"><span class="cardcopy"><span class="label">ALL</span><span class="big" id="allCount">0</span><span class="sub" id="allSub"></span></span></button><button class="card noscans" data-filter="noscans">
   <span class="iconbubble" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ef8a16"/><path d="M19 24v-6h6M39 18h6v6M45 40v6h-6M25 46h-6v-6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M20 20l24 24" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
@@ -775,11 +775,21 @@ function sendDedicatedDayStaff(){
  if(frame.hasAttribute("src"))frame.contentWindow?.postMessage({type:"dedicated-day:staff",name:currentUser()},new URL(frame.dataset.src).origin);
 }
 $("dedicatedDayFrame").addEventListener("load",sendDedicatedDayStaff);
+window.addEventListener("message",event=>{
+ const frame=$("dedicatedDayFrame");
+ if(event.source!==frame.contentWindow||event.origin!==new URL(frame.dataset.src).origin||event.data?.type!=="dedicated-day:totals")return;
+ const {consignments,pallets}=event.data;
+ if(!Number.isSafeInteger(consignments)||consignments<0||!Number.isFinite(pallets)||pallets<0)return;
+ $("dedicatedConsignmentCount").textContent=consignments.toLocaleString("en-GB");
+ $("dedicatedPalletCount").textContent=pallets.toLocaleString("en-GB");
+});
 $("dedicatedDayToggle").addEventListener("click",()=>{
  const panel=$("dedicatedDayPanel");
  const frame=$("dedicatedDayFrame");
  const opening=panel.hidden;
  panel.hidden=!opening;
+ for(const id of ["opsConsignmentCount","palletCount"])$(id).hidden=opening;
+ for(const id of ["dedicatedConsignmentCount","dedicatedPalletCount"])$(id).hidden=!opening;
  $("dedicatedDayToggle").setAttribute("aria-expanded",String(opening));
  if(opening&&!frame.hasAttribute("src"))frame.src=frame.dataset.src;
 });
