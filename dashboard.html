@@ -135,20 +135,19 @@ footer{max-width:1540px;margin:0 auto;padding:17px 26px 24px;border-top:1px soli
 @media(max-width:850px){
 }
 .tablewrap table.data th:nth-child(2){width:auto}
-.tablewrap table.data th:nth-child(3){width:7%}
-.tablewrap table.data th:nth-child(4){width:auto}
-.tablewrap table.data th:nth-child(5){width:8%}
-.tablewrap table.data th:nth-child(6){width:6%}
-.tablewrap table.data th:nth-child(7){width:5%}
-.tablewrap table.data th:nth-child(8){width:6%}
-.tablewrap table.data th:nth-child(9){width:9%}
-.tablewrap table.data th:nth-child(10){width:15%}
+.tablewrap table.data th:nth-child(3){width:auto}
+.tablewrap table.data th:nth-child(4){width:8%}
+.tablewrap table.data th:nth-child(5){width:6%}
+.tablewrap table.data th:nth-child(6){width:5%}
+.tablewrap table.data th:nth-child(7){width:6%}
+.tablewrap table.data th:nth-child(8){width:9%}
+.tablewrap table.data th:nth-child(9){width:15%}
 
 .ops-gridhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ops-print,.ops-clear{height:42px;border-radius:8px;padding:0 15px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
 .ops-print{background:#087b57;border:1px solid #0c6847;color:#fff}
 .ops-clear{background:#fbe9e9;border:1px solid #e4b8b8;color:#8a2727}
-.ops-grid-controls{display:grid;grid-template-columns:minmax(140px,1.6fr) repeat(6,minmax(0,1fr)) auto;gap:8px;padding:12px 16px}
+.ops-grid-controls{display:grid;grid-template-columns:minmax(140px,1.6fr) repeat(5,minmax(0,1fr)) auto;gap:8px;padding:12px 16px}
 .ops-grid-controls input,.ops-grid-controls select{min-width:0;width:100%;height:42px;padding:0 8px;border:1px solid #cfdceb;border-radius:8px;background:#fff;color:#0b2853;font:inherit}
 @media(max-width:950px){.ops-grid-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.ops-grid-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -325,7 +324,6 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 <div class="ops-grid-controls">
 <input id="search" type="search" placeholder="Search docket, customer ref etc..." aria-label="Search consignments">
 <select id="customerFilter" aria-label="All Customers"><option value="">All Customers</option></select>
-<select id="accountFilter" aria-label="All Acc. Codes"><option value="">All Acc. Codes</option></select>
 <select id="serviceFilter" aria-label="All Services"><option value="">All Services</option></select>
 <select id="statusFilter" aria-label="All Statuses"><option value="">All Statuses</option></select>
 <select id="depotFilter" aria-label="All Del Depots"><option value="">All Del Depots</option></select>
@@ -333,7 +331,7 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 <button id="clearFilters" type="button" class="ops-clear">Clear Filters</button>
 </div>
 </div>
-<div class="tablewrap"><table class="data"><thead><tr><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Docket">DOCKET <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Sender">CUSTOMER <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="AccountCode">ACC. CODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Consignee">CONSIGNEE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Postcode">POSTCODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Service">SERVICE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Pallets">PALLETS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Status">STATUS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="DeliveryDepot">DEL DEPOT <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Informed">CUSTOMER INFORMED? <span aria-hidden="true">↕</span></button></th></tr></thead><tbody id="gridBody"></tbody></table></div>
+<div class="tablewrap"><table class="data"><thead><tr><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Docket">DOCKET <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Sender">CUSTOMER <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Consignee">CONSIGNEE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Postcode">POSTCODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Service">SERVICE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Pallets">PALLETS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Status">STATUS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="DeliveryDepot">DEL DEPOT <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Informed">CUSTOMER INFORMED? <span aria-hidden="true">↕</span></button></th></tr></thead><tbody id="gridBody"></tbody></table></div>
 </section>
 
 
@@ -507,7 +505,7 @@ function ackCell(x){
 const gridStatusColours={CRE:'#d9252a',WCD:'#159447',WCDP:'#ef8a16',ITHP:'#ef8a16',ITH:'#159447',WDD:'#159447',THH:'#159447',ATH:'#315f91',WDDP:'#d9252a'};
 const categoryColours={"noscans":"#d9252a","risk":"#d9252a","wdd":"#ef8a16","undelivered":"#3485cb","delivered":"#159447","other":"#64748b","nd-open":"#d9252a","all":"#0877d8"};
 function gridStatusColour(status){if(Object.hasOwn(categoryColours,cardFilter))return categoryColours[cardFilter];const code=String(status ?? "").trim().toUpperCase();return Object.hasOwn(gridStatusColours,code)?gridStatusColours[code]:"#315f91";}
-function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong>${x.CustomerReference?`<span class="docket-reference">${esc(x.CustomerReference)}</span>`:""}</td><td>${esc(x.Sender ?? "—")}</td><td>${esc(x.AccountCode ?? "—")}</td><td>${esc(x.Consignee ?? "—")}</td><td>${esc(x.Postcode ?? "—")}</td><td>${esc(x.Service ?? "—")}</td><td>${esc(x.Pallets ?? "—")}</td><td><span class="badge" style="--pill:${gridStatusColour(x.Status)}">${esc(x.Status)}</span></td><td>${esc(x.DeliveryDepot ?? "—")}</td>${ackCell(x)}</tr>`}
+function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong>${x.CustomerReference?`<span class="docket-reference">${esc(x.CustomerReference)}</span>`:""}</td><td>${esc(x.Sender ?? "—")}</td><td>${esc(x.Consignee ?? "—")}</td><td>${esc(x.Postcode ?? "—")}</td><td>${esc(x.Service ?? "—")}</td><td>${esc(x.Pallets ?? "—")}</td><td><span class="badge" style="--pill:${gridStatusColour(x.Status)}">${esc(x.Status)}</span></td><td>${esc(x.DeliveryDepot ?? "—")}</td>${ackCell(x)}</tr>`}
 function wire(root){root.querySelectorAll("[data-ack]").forEach(b=>b.onclick=()=>toggleAck(b.dataset.ack))}
 
 function renderCards(){
@@ -601,7 +599,6 @@ function renderGrid(){
  const cu=filterSelection("customerFilter");
  const sv=filterSelection("serviceFilter");
  const dp=filterSelection("depotFilter");
- const co=filterSelection("accountFilter");
  const af=filterSelection("ackFilter");
  let r=cardFilter?rowsForCard(cardFilter):data;
  r=r.filter(x=>
@@ -609,9 +606,8 @@ function renderGrid(){
    (!cu.size||cu.has(String(x.Sender??"")))&&
    (!sv.size||sv.has(String(x.Service??"")))&&
    (!dp.size||dp.has(String(x.DeliveryDepot??"")))&&
-   (!co.size||co.has(String(x.AccountCode??"")))&&
    (!af.size||af.has(isAck(x.Docket)?"ack":"unack"))&&
-   (!q||[x.Docket,x.CustomerReference,x.AccountCode,x.Sender,x.Service,x.Status,x.Consignee,x.Postcode,x.DeliveryDepot].join(" ").toLowerCase().includes(q))
+   (!q||[x.Docket,x.CustomerReference,x.Sender,x.Service,x.Status,x.Consignee,x.Postcode,x.DeliveryDepot].join(" ").toLowerCase().includes(q))
  );
  $("resultMeta").textContent=`${r.length} consignments · ${pallets(r)} pallets`;
  $("gridBody").innerHTML=sortedGridRows(r).map(row).join("");
@@ -620,7 +616,7 @@ function renderGrid(){
 function renderAll(){renderCards();renderSummaries();renderGrid()}
 
 const opsMultiFilters=new Map();
-for(const id of ["statusFilter","customerFilter","serviceFilter","depotFilter","accountFilter","ackFilter"]){
+for(const id of ["statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"]){
  const select=$(id);
  const menu=document.createElement("details");
  menu.className="ops-multi";
@@ -677,7 +673,7 @@ document.addEventListener("keydown",event=>{
 function setFilterLock(){
  const locked=!cardFilter;
  $("filterArea").classList.toggle("filters-locked",locked);
- ["search","statusFilter","customerFilter","serviceFilter","depotFilter","accountFilter","ackFilter"]
+ ["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"]
    .forEach(id=>$(id).disabled=locked);
  $("search").placeholder=locked
    ?"Select a headline first to search relevant consignments"
@@ -689,14 +685,12 @@ function filteredForOptions(excludeId){
  const cu=filterSelection("customerFilter",excludeId);
  const sv=filterSelection("serviceFilter",excludeId);
  const dp=filterSelection("depotFilter",excludeId);
- const co=filterSelection("accountFilter",excludeId);
  const af=filterSelection("ackFilter",excludeId);
  return r.filter(x=>
    (!st.size||st.has(String(x.Status??"")))&&
    (!cu.size||cu.has(String(x.Sender??"")))&&
    (!sv.size||sv.has(String(x.Service??"")))&&
    (!dp.size||dp.has(String(x.DeliveryDepot??"")))&&
-   (!co.size||co.has(String(x.AccountCode??"")))&&
    (!af.size||af.has(isAck(x.Docket)?"ack":"unack"))
  );
 }
@@ -709,7 +703,6 @@ function populateFilters(reset=false){
    fillSelect("customerFilter",[],"All Customers",false);
    fillSelect("serviceFilter",[],"All Services",false);
    fillSelect("depotFilter",[],"All Del Depots",false);
-   fillSelect("accountFilter",[],"All Acc. Codes",false);
    if(reset)clearFilterSelection("ackFilter");
    return;
  }
@@ -719,14 +712,12 @@ function populateFilters(reset=false){
    clearFilterSelection("customerFilter");
    clearFilterSelection("serviceFilter");
    clearFilterSelection("depotFilter");
-   clearFilterSelection("accountFilter");
    clearFilterSelection("ackFilter");
  }
  fillSelect("statusFilter",filteredForOptions("statusFilter").map(x=>x.Status),"All Statuses");
  fillSelect("customerFilter",filteredForOptions("customerFilter").map(x=>x.Sender),"All Customers");
  fillSelect("serviceFilter",filteredForOptions("serviceFilter").map(x=>x.Service),"All Services");
  fillSelect("depotFilter",filteredForOptions("depotFilter").map(x=>x.DeliveryDepot),"All Del Depots");
- fillSelect("accountFilter",filteredForOptions("accountFilter").map(x=>x.AccountCode),"All Acc. Codes");
 }
 function showNotice(html){
  $("dataNotice").innerHTML=html;
@@ -788,12 +779,12 @@ document.querySelectorAll(".card[data-filter]").forEach(c=>c.onclick=()=>{
  renderAll();
 });
 $("search").addEventListener("input",renderGrid);
-["statusFilter","customerFilter","serviceFilter","depotFilter","accountFilter","ackFilter"].forEach(id=>$(id).addEventListener("change",()=>{
+["statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).addEventListener("change",()=>{
  populateFilters(false);
  renderGrid();
 }));
 $("clearFilters").onclick=()=>{
- $("search").value="";clearFilterSelection("statusFilter");clearFilterSelection("customerFilter");clearFilterSelection("serviceFilter");clearFilterSelection("depotFilter");clearFilterSelection("accountFilter");clearFilterSelection("ackFilter");
+ $("search").value="";clearFilterSelection("statusFilter");clearFilterSelection("customerFilter");clearFilterSelection("serviceFilter");clearFilterSelection("depotFilter");clearFilterSelection("ackFilter");
  populateFilters(false);
  renderAll();
 };
