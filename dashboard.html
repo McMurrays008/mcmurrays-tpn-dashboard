@@ -139,8 +139,8 @@ footer{max-width:1540px;margin:0 auto;padding:17px 26px 24px;border-top:1px soli
 .tablewrap table.data th:nth-child(4){width:8%}
 .tablewrap table.data th:nth-child(5){width:6%}
 .tablewrap table.data th:nth-child(6){width:5%}
-.tablewrap table.data th:nth-child(7){width:6%}
-.tablewrap table.data th:nth-child(8){width:9%}
+.tablewrap table.data th:nth-child(7){width:9%}
+.tablewrap table.data th:nth-child(8){width:6%}
 .tablewrap table.data th:nth-child(9){width:15%}
 
 .ops-gridhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -337,13 +337,13 @@ header .network-tab .network-logo{max-width:100%;max-height:100%;object-fit:cont
 <input id="search" type="search" placeholder="Search docket, customer ref etc..." aria-label="Search consignments">
 <select id="customerFilter" aria-label="All Customers"><option value="">All Customers</option></select>
 <select id="serviceFilter" aria-label="All Services"><option value="">All Services</option></select>
-<select id="statusFilter" aria-label="All Statuses"><option value="">All Statuses</option></select>
 <select id="depotFilter" aria-label="All Del Depots"><option value="">All Del Depots</option></select>
+<select id="statusFilter" aria-label="All Statuses"><option value="">All Statuses</option></select>
 <select id="ackFilter" aria-label="Customer Informed?"><option value="">Customer Informed?</option><option value="ack">Acknowledged</option><option value="unack">Not Acknowledged</option></select>
 <button id="clearFilters" type="button" class="ops-clear">Clear Filters</button>
 </div>
 </div>
-<div class="tablewrap"><table class="data"><thead><tr><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Docket">DOCKET <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Sender">CUSTOMER <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Consignee">CONSIGNEE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Postcode">POSTCODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Service">SERVICE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Pallets">PALLETS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Status">STATUS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="DeliveryDepot">DEL DEPOT <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Informed">CUSTOMER INFORMED? <span aria-hidden="true">↕</span></button></th></tr></thead><tbody id="gridBody"></tbody></table></div>
+<div class="tablewrap"><table class="data"><thead><tr><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Docket">DOCKET <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Sender">CUSTOMER <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Consignee">CONSIGNEE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Postcode">POSTCODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Service">SERVICE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Pallets">PALLETS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="DeliveryDepot">DEL DEPOT <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Status">STATUS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Informed">CUSTOMER INFORMED? <span aria-hidden="true">↕</span></button></th></tr></thead><tbody id="gridBody"></tbody></table></div>
 </section>
 
 
@@ -517,7 +517,7 @@ function ackCell(x){
 const gridStatusColours={CRE:'#d9252a',WCD:'#159447',WCDP:'#ef8a16',ITHP:'#ef8a16',ITH:'#159447',WDD:'#159447',THH:'#159447',ATH:'#315f91',WDDP:'#d9252a'};
 const categoryColours={"noscans":"#d9252a","risk":"#d9252a","wdd":"#ef8a16","undelivered":"#3485cb","delivered":"#159447","other":"#64748b","nd-open":"#d9252a","all":"#0877d8"};
 function gridStatusColour(status){if(Object.hasOwn(categoryColours,cardFilter))return categoryColours[cardFilter];const code=String(status ?? "").trim().toUpperCase();return Object.hasOwn(gridStatusColours,code)?gridStatusColours[code]:"#315f91";}
-function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong>${x.CustomerReference?`<span class="docket-reference">${esc(x.CustomerReference)}</span>`:""}</td><td>${esc(x.Sender ?? "—")}</td><td>${esc(x.Consignee ?? "—")}</td><td>${esc(x.Postcode ?? "—")}</td><td>${esc(x.Service ?? "—")}</td><td>${esc(x.Pallets ?? "—")}</td><td><span class="badge" style="--pill:${gridStatusColour(x.Status)}">${esc(x.Status)}</span></td><td>${esc(x.DeliveryDepot ?? "—")}</td>${ackCell(x)}</tr>`}
+function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong>${x.CustomerReference?`<span class="docket-reference">${esc(x.CustomerReference)}</span>`:""}</td><td>${esc(x.Sender ?? "—")}</td><td>${esc(x.Consignee ?? "—")}</td><td>${esc(x.Postcode ?? "—")}</td><td>${esc(x.Service ?? "—")}</td><td>${esc(x.Pallets ?? "—")}</td><td>${esc(x.DeliveryDepot ?? "—")}</td><td><span class="badge" style="--pill:${gridStatusColour(x.Status)}">${esc(x.Status)}</span></td>${ackCell(x)}</tr>`}
 function wire(root){root.querySelectorAll("[data-ack]").forEach(b=>b.onclick=()=>toggleAck(b.dataset.ack))}
 
 function renderCards(){
