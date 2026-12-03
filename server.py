@@ -540,6 +540,19 @@ def start_scheduler():
         max_instances=1,
         coalesce=True
     )
+    # Wake the free service shortly before its own :10 manifest job.
+    def wake_palletways():
+        try:
+            with urllib.request.urlopen("https://scan-statuss.onrender.com/palletways-ready", timeout=90):
+                print("[palletways-wake] Service reachable", flush=True)
+        except OSError as error:
+            print(f"[palletways-wake] Request failed: {error}", flush=True)
+
+    scheduler.add_job(
+        wake_palletways, "cron", day_of_week="mon-fri", hour="8-18",
+        minute=8, id="palletways_wake", max_instances=1, coalesce=True,
+        misfire_grace_time=60,
+    )
     scheduler.start()
 
 @app.on_event("startup")
