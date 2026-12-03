@@ -813,11 +813,22 @@ function setDedicatedUploadEnabled(enabled){
 for(const [index,kind] of ["morning","status"].entries()){
  const input=$(kind==="morning"?"ddMorningFile":"ddStatusFile");
  $(ddUploadButtons[index]).onclick=()=>input.click();
- input.onchange=()=>{
-  const file=input.files[0];
-  input.value="";
-  if(!file||ddUploadPending)return;
+ input.onchange=async()=>{
+  const selectedFile=input.files[0];
+  if(!selectedFile||ddUploadPending)return;
   setDedicatedUploadEnabled(false);
+  $("ddUploadStatus").textContent="Reading file…";
+  let file;
+  try{
+   const bytes=await selectedFile.arrayBuffer();
+   file=new File([bytes],selectedFile.name,{type:selectedFile.type});
+  }catch{
+   $("ddUploadStatus").textContent="Could not read the selected file. Download or save it locally, then try again.";
+   setDedicatedUploadEnabled(true);
+   return;
+  }finally{
+   input.value="";
+  }
   $("ddUploadStatus").textContent="Uploading…";
   const frame=$("dedicatedDayFrame");
   ddUploadPending=setTimeout(()=>{
