@@ -400,6 +400,23 @@ const USER_KEY="tpn_dashboard_current_user";
 const ACK_API="/api/acknowledgements";
 const ACK_POLL_MS=5*60*1000;
 let data=[];
+let dedicatedDocketsMissingReferences=new Set();
+function sendDedicatedCustomerReferences(){
+ const frame=$("dedicatedDayFrame");
+ if(!frame.hasAttribute("src")||!dedicatedDocketsMissingReferences.size)return;
+ const references=new Map();
+ for(const row of data){
+  const docket=String(row.Docket??"").trim();
+  const reference=String(row.CustomerReference??"").trim();
+  if(!reference||!dedicatedDocketsMissingReferences.has(docket))continue;
+  if(references.has(docket)&&references.get(docket)!==reference)references.set(docket,"");
+  else references.set(docket,reference);
+ }
+ frame.contentWindow?.postMessage({
+  type:"dedicated-day:customer-references",
+  references:[...references].filter(([,reference])=>reference)
+ },new URL(frame.dataset.src).origin);
+}
 let snapshot=null;
 let cardFilter="";
 let ackState={};
@@ -745,7 +762,7 @@ async function loadLatestData(){
    if(resp.status===503){
      let info={};
      try{info=await resp.json()}catch(e){}
-     data=[]; snapshot=null; renderAll();
+     data=[]; sendDedicatedCustomerReferences(); snapshot=null; renderAll();
      const stage=info?.status?.current_stage||"Starting refresh";
      $("lastUpdated").textContent="Refreshing latest data…";
      $("footerUpdated").textContent="Refreshing…";
@@ -761,6 +778,7 @@ async function loadLatestData(){
    snapshot=window.TPN_SNAPSHOT;
    if(!snapshot || !Array.isArray(snapshot.rows)) throw new Error("data.js did not contain a valid TPN snapshot");
    data=snapshot.rows;
+   sendDedicatedCustomerReferences();
    const upd=snapshot.generated_at||"unknown";
    const dt=upd==="unknown"?null:new Date(upd);
    const nice=dt && !isNaN(dt)?dt.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):upd;
@@ -773,7 +791,7 @@ async function loadLatestData(){
    populateFilters();
    renderAll();
  }catch(err){
-   data=[]; snapshot=null;
+   data=[]; sendDedicatedCustomerReferences(); snapshot=null;
    renderAll();
    $("lastUpdated").textContent="Latest data unavailable";
    $("footerUpdated").textContent="";
@@ -861,6 +879,10 @@ window.addEventListener("message",event=>{
    return;
  }
  if(event.data?.type!=="dedicated-day:totals")return;
+ if(Array.isArray(event.data.missingReferences)){
+  dedicatedDocketsMissingReferences=new Set(event.data.missingReferences);
+  sendDedicatedCustomerReferences();
+ }
  const updated=new Date(event.data.updated);
  if(event.data.updated&&!isNaN(updated))$("dedicatedLastUpdated").textContent=formatHeaderTimestamp(updated);
  const {consignments,pallets}=event.data;
