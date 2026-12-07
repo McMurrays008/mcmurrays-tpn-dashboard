@@ -248,14 +248,36 @@ def run_collection(stage_callback=None) -> dict:
                       date_text)
 
             stage("Loading Browse results")
-            # Browse button inside tab
+            # Browse can keep making unrelated requests after its results are ready.
+            # Mark the previous rows so a slow search cannot export the old grid.
+            result_rows = ".k-grid-content tbody tr, table tbody tr"
+            page.evaluate(
+                """selector => {
+                    window.__dashboardBrowseRows = new Map(
+                        Array.from(document.querySelectorAll(selector),
+                            row => [row, row.textContent])
+                    );
+                }""",
+                result_rows,
+            )
             b = page.get_by_role("button", name="Browse", exact=True)
             if b.count():
                 b.last.click()
             else:
                 click_named(page, "Browse", exact=True)
-            page.wait_for_load_state("networkidle", timeout=60000)
-            page.wait_for_timeout(800)
+            page.wait_for_function(
+                """selector => {
+                    const previous = window.__dashboardBrowseRows;
+                    return Array.from(document.querySelectorAll(selector)).some(
+                        row => row.getClientRects().length &&
+                            !row.closest('.k-grid-norecords, .k-no-data') &&
+                            row.querySelector('td') &&
+                            (!previous?.has(row) || previous.get(row) !== row.textContent)
+                    );
+                }""",
+                arg=result_rows,
+                timeout=60000,
+            )
 
             # Do NOT apply Req/Del filters in the TPN browser grid.
             # The TPN/Kendo grid filter controls have proven unreliable in the
@@ -266,31 +288,14 @@ def run_collection(stage_callback=None) -> dict:
             #   Del / Deliver != depot 8
             stage("Preparing unfiltered Browse export")
 
-            rows = page.locator(".k-grid-content tbody tr, table tbody tr")
-            if rows.count() == 0:
-                raise RuntimeError("Browse grid has no results; export stopped.")
-
-            export = None
-            for loc in [
-                page.get_by_role("button", name="Export To Excel", exact=False),
-                page.get_by_role("link", name="Export To Excel", exact=False),
-                page.get_by_text("Export To Excel", exact=False)
-            ]:
-                try:
-                    if loc.count() and loc.first.is_visible():
-                        export = loc.first
-                        break
-                except Exception:
-                    pass
-            if not export:
-                raise RuntimeError("Could not find Export To Excel.")
+            export = page.get_by_role("button", name="Export To Excel").or_(
+                page.get_by_role("link", name="Export To Excel")
+            ).or_(page.get_by_text("Export To Excel")).filter(visible=True).first
+            export.wait_for(state="visible", timeout=15000)
 
             stage("Exporting Excel")
             with page.expect_download(timeout=120000) as dli:
-                try:
-                    export.click(timeout=15000, no_wait_after=True, force=True)
-                except Exception:
-                    export.evaluate("el => el.click()")
+                export.click(timeout=15000)
             download = dli.value
             filename = download.suggested_filename
             if not filename.lower().endswith((".xlsx",".xls")):
